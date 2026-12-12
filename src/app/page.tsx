@@ -307,9 +307,12 @@ export default async function Home() {
             {c.shopName}, {c.city}
           </p>
           <SocialLinks shopName={c.shopName} instagram={c.instagramUrl} facebook={c.facebookUrl} />
-          <Link href="/admin" prefetch={false} className="py-2 underline-offset-8 hover:underline">
-            Staff sign-in
-          </Link>
+          {/* The GitHub Pages preview has no admin. */}
+          {!process.env.PREVIEW_PATH && (
+            <Link href="/admin" prefetch={false} className="py-2 underline-offset-8 hover:underline">
+              Staff sign-in
+            </Link>
+          )}
         </div>
       </footer>
     </>

@@ -48,6 +48,7 @@ Most of this is done in the admin (`/admin`), with no code. The path in *italics
 - [ ] Create Emiliano's owner login with `supabase/02-make-owner.sql`.
 - [ ] Turn off public sign-ups in Supabase's Authentication settings.
 - [ ] Buy the domain in Emiliano's name and connect it. Then set `NEXT_PUBLIC_SITE_URL` to it and redeploy.
+- [ ] Turn off the GitHub Pages preview and delete `.github/workflows/preview.yml`.
 - [ ] The day after launch, check the daily sync's log in Netlify.
 
 ## To decide

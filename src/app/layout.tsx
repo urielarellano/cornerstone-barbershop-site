@@ -14,6 +14,8 @@ const body = Hanken_Grotesk({ variable: "--font-body", subsets: ["latin"] });
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: "The Cornerstone Barbershop",
+  // Keep the GitHub Pages preview out of search results.
+  robots: process.env.PREVIEW_PATH ? { index: false, follow: false } : undefined,
 };
 
 export const viewport: Viewport = { themeColor: "#12332c" };

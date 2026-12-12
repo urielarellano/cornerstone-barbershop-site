@@ -43,6 +43,10 @@ The database enforces this, not only the screens.
 - `src/app/admin/`: the admin
 - `src/lib/booksy.ts`: reads the rating and review count from the public Booksy page
 
+## Preview
+
+Every push to `main` publishes the public page to GitHub Pages with sample content, using `.github/workflows/preview.yml`. It has no admin and no Supabase connection. It needs **Settings > Pages > Source** set to **GitHub Actions**. Once the real site is live, delete that file and turn Pages off.
+
 ## Deploy
 
 Works on Vercel or Netlify. Vercel's free Hobby plan is for non-commercial use only, so a shop's site needs Vercel Pro.
