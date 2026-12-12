@@ -8,11 +8,10 @@ import {
   CONTENT_FIELDS,
   fieldsFor,
   parseField,
-  withFallbacks,
   type CollectionName,
 } from "@/lib/admin-fields";
 import { getStaff } from "@/lib/auth";
-import { fetchBooksyRating } from "@/lib/booksy";
+import { syncBooksyRatings } from "@/lib/booksy";
 import { isConnected } from "@/lib/env";
 import { cleanHours } from "@/lib/hours";
 import { secretClient, sessionClient } from "@/lib/supabase/server";
@@ -211,21 +210,13 @@ export async function saveContent(_: Result | null, form: FormData) {
   });
 }
 
-export async function syncRating() {
+export async function syncRatings() {
   return attempt(async () => {
     await ownerOnly();
-    const db = await sessionClient();
-    const { data, error } = await db.from("site_content").select("content").eq("id", 1).single();
-    fail(error);
-    const stats = await fetchBooksyRating(withFallbacks(data?.content).bookingUrl);
-    const saved = await db
-      .from("review_stats")
-      .update({ ...stats, synced_at: new Date().toISOString() })
-      .eq("id", 1)
-      .select("id")
-      .single();
-    fail(saved.error);
-    return `Updated: ${stats.rating.toFixed(1)} stars, ${stats.review_count} reviews.`;
+    const { updated, failed } = await syncBooksyRatings(await sessionClient());
+    if (!updated.length && !failed.length) throw new Error("No barber has a booking link yet.");
+    if (failed.length) throw new Error(["Not everything updated.", ...failed, ...updated].join(" "));
+    return ["Updated.", ...updated].join(" ");
   });
 }
 

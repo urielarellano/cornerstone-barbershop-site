@@ -4,15 +4,17 @@ import { useState } from "react";
 import type { Service } from "@/lib/types";
 import { BookButton } from "./book-button";
 import { Choice } from "./choice";
+import { InstagramText } from "./instagram-text";
 
 type Props = {
   title: string;
   services: Service[];
-  barbers: { id: string; name: string; booking_url: string | null }[];
+  barbers: { id: string; name: string; booking_url: string | null; instagram_url: string | null }[];
   shopBookingUrl: string;
+  shopInstagramUrl: string;
 };
 
-export function Prices({ title, services, barbers, shopBookingUrl }: Props) {
+export function Prices({ title, services, barbers, shopBookingUrl, shopInstagramUrl }: Props) {
   const [picked, setPicked] = useState(barbers[0]?.id);
   const barber = barbers.find((b) => b.id === picked);
   const firstName = barber?.name.split(" ")[0];
@@ -69,7 +71,10 @@ export function Prices({ title, services, barbers, shopBookingUrl }: Props) {
                 <div>
                   <h3 className="text-xl font-semibold lg:text-2xl">{s.name}</h3>
                   <p className="mt-1 text-ink-soft">
-                    {[s.duration_min && `${s.duration_min} min`, s.description].filter(Boolean).join(". ")}
+                    <InstagramText
+                      text={[s.duration_min && `${s.duration_min} min`, s.description].filter(Boolean).join(". ")}
+                      href={barbers.find((b) => b.id === s.barber_id)?.instagram_url || shopInstagramUrl}
+                    />
                   </p>
                 </div>
                 <p className="sign text-5xl lg:text-6xl">

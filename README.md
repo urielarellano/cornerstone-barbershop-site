@@ -14,7 +14,7 @@ Open http://localhost:3000. Until Supabase is connected, the page shows sample c
 ## Connect Supabase
 
 1. Create a project at supabase.com. Pick a US region and keep the Data API turned on.
-2. **SQL Editor > New query**: paste all of `supabase/01-schema.sql` and run it once. Then do the same with `supabase/03-barber-prices.sql` and `supabase/04-barber-access.sql`.
+2. **SQL Editor > New query**: paste all of `supabase/01-schema.sql` and run it once. Then do the same with `supabase/03-barber-prices.sql`, `supabase/04-barber-access.sql` and `supabase/05-jon.sql`.
 3. **Authentication > Users > Add user > Create new user**: enter an email and password, and auto-confirm it.
 4. **SQL Editor**: paste `supabase/02-make-owner.sql`, put that email in, and run it. It should return one row.
 5. Fill in `.env.local` (copy `.env.example` if it's missing):
@@ -41,7 +41,7 @@ The database enforces this, not only the screens.
 - `src/app/globals.css`: colors and shared styles
 - `src/lib/admin-fields.ts`: every editable field. Add a site text field here, then use it in `page.tsx`.
 - `src/app/admin/`: the admin
-- `src/lib/booksy.ts`: reads the rating and review count from the public Booksy page
+- `src/lib/booksy.ts`: reads each barber's rating and review count from their public Booksy page
 
 ## Preview
 
@@ -53,6 +53,6 @@ Works on Vercel or Netlify. Vercel's free Hobby plan is for non-commercial use o
 
 1. Push to GitHub and import the repo in Vercel or Netlify.
 2. Add the same five variables from `.env.local`, with `NEXT_PUBLIC_SITE_URL` set to the live address.
-3. Deploy. Once a day the host calls `/api/cron/daily`, which updates the Booksy rating and keeps a free Supabase project from pausing. Check its log after the first day.
+3. Deploy. Once a day the host calls `/api/cron/daily`, which updates the Booksy ratings and keeps a free Supabase project from pausing. Check its log after the first day.
 
 The daily schedule is in `vercel.json` for Vercel and `netlify/functions/daily-sync.mts` for Netlify. Each host ignores the other's file.

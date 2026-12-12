@@ -1,11 +1,12 @@
 import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
  * Reads the rating and review count Booksy publishes for search engines
  * (JSON-LD) on a public business page. If Booksy changes its page this throws,
  * and the site keeps showing the last saved numbers.
  */
-export async function fetchBooksyRating(pageUrl: string) {
+async function fetchBooksyRating(pageUrl: string) {
   const url = new URL(pageUrl);
   const isBooksy =
     url.hostname === "booksy.com" || url.hostname.endsWith(".booksy.com");
@@ -19,6 +20,35 @@ export async function fetchBooksyRating(pageUrl: string) {
   });
   if (!res.ok) throw new Error(`Booksy answered with an error (${res.status}).`);
   return parseRating(await res.text());
+}
+
+/**
+ * Updates every barber's rating from their own Booksy page. One page failing
+ * doesn't stop the others. `db` has to be allowed to edit barbers.
+ */
+export async function syncBooksyRatings(db: SupabaseClient) {
+  const { data, error } = await db.from("barbers").select("id, name, booking_url").order("sort_order");
+  if (error) throw new Error(error.message);
+
+  const updated: string[] = [];
+  const failed: string[] = [];
+  for (const b of data) {
+    if (!b.booking_url) continue;
+    try {
+      const stats = await fetchBooksyRating(b.booking_url);
+      const saved = await db
+        .from("barbers")
+        .update({ ...stats, synced_at: new Date().toISOString() })
+        .eq("id", b.id)
+        .select("id")
+        .single();
+      if (saved.error) throw new Error(saved.error.message);
+      updated.push(`${b.name}: ${stats.rating.toFixed(1)} stars, ${stats.review_count} reviews.`);
+    } catch (e) {
+      failed.push(`${b.name}: ${e instanceof Error ? e.message : "Something went wrong."}`);
+    }
+  }
+  return { updated, failed };
 }
 
 export function parseRating(html: string) {

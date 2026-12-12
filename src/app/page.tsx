@@ -5,6 +5,7 @@ import { BookButton } from "@/components/site/book-button";
 import { CornerArt } from "@/components/site/corner-art";
 import { CornerMark } from "@/components/site/corner-mark";
 import { Gallery } from "@/components/site/gallery";
+import { InstagramText } from "@/components/site/instagram-text";
 import { Prices } from "@/components/site/prices";
 import { SectionNav } from "@/components/site/section-nav";
 import { SocialLinks } from "@/components/site/social-links";
@@ -12,6 +13,7 @@ import { Star, Stars } from "@/components/site/stars";
 import { getSite } from "@/lib/data";
 import { photoUrl } from "@/lib/env";
 import { hoursRows } from "@/lib/hours";
+import { ratedBarbers, shopRating } from "@/lib/ratings";
 
 // Saving in the admin refreshes this page right away; this is the fallback.
 export const revalidate = 3600;
@@ -37,13 +39,16 @@ const NAV = [
 ];
 
 export default async function Home() {
-  const { content: c, barbers, services, photos, testimonials, faqs, stats } =
+  const { content: c, barbers, services, photos, testimonials, faqs } =
     await getSite();
   const mapQuery = encodeURIComponent(`${c.shopName}, ${c.address}, ${c.city}`);
   const quotes = [...testimonials].sort((a, b) => +b.is_featured - +a.is_featured);
   const bookable = barbers.map(({ name, booking_url }) => ({ name, booking_url }));
   const timed = barbers.filter((b) => Object.keys(b.hours).length);
-  const reviewLine = `${stats.rating.toFixed(1)} stars from ${stats.review_count} Booksy reviews`;
+  const firstName = (id?: string | null) => barbers.find((b) => b.id === id)?.name.split(" ")[0];
+  const rated = ratedBarbers(barbers);
+  const stats = shopRating(rated);
+  const reviewLine = stats && `${stats.rating.toFixed(1)} stars from ${stats.review_count} Booksy reviews`;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -102,13 +107,15 @@ export default async function Home() {
                 <BookButton barbers={bookable} shopUrl={c.bookingUrl} className="btn bg-brick text-lg hover:bg-brick-dark">
                 Book on Booksy
               </BookButton>
-                <a
-                  href="#reviews"
-                  className="flex items-center gap-2 py-2 font-medium underline decoration-brick decoration-2 underline-offset-8"
-                >
-                  <Star className="size-5 text-gold" />
-                  {reviewLine}
-                </a>
+                {reviewLine && (
+                  <a
+                    href="#reviews"
+                    className="flex items-center gap-2 py-2 font-medium underline decoration-brick decoration-2 underline-offset-8"
+                  >
+                    <Star className="size-5 text-gold" />
+                    {reviewLine}
+                  </a>
+                )}
               </div>
             </div>
             <div className="relative -mx-5 h-[26rem] sm:h-[34rem] lg:mx-0 lg:-mr-[max(3rem,calc((100vw-84rem)/2+3rem))] lg:h-auto">
@@ -185,8 +192,9 @@ export default async function Home() {
             <Prices
               title={c.servicesTitle}
               services={services}
-              barbers={barbers.map(({ id, name, booking_url }) => ({ id, name, booking_url }))}
+              barbers={barbers.map(({ id, name, booking_url, instagram_url }) => ({ id, name, booking_url, instagram_url }))}
               shopBookingUrl={c.bookingUrl}
+              shopInstagramUrl={c.instagramUrl}
             />
           </section>
         )}
@@ -195,18 +203,32 @@ export default async function Home() {
           <div className="wrap">
             <h2 className="sign text-6xl lg:text-8xl">{c.reviewsTitle}</h2>
             <div className="mt-12 grid gap-12 lg:grid-cols-[auto_1fr] lg:gap-24">
-              <div>
-                <p className="sign text-[9rem] lg:text-[13rem]" aria-hidden="true">
-                  {stats.rating.toFixed(1)}
-                </p>
-                <div className="mt-4">
-                  <Stars rating={stats.rating} />
+              {stats && (
+                <div>
+                  <p className="sign text-[9rem] lg:text-[13rem]" aria-hidden="true">
+                    {stats.rating.toFixed(1)}
+                  </p>
+                  <div className="mt-4">
+                    <Stars rating={stats.rating} />
+                  </div>
+                  <p className="mt-4 text-lg">{reviewLine}</p>
+                  {rated.length === 1 ? (
+                    <a href={rated[0].booking_url} {...newTab} className="mt-2 inline-block py-2 font-medium underline underline-offset-8">
+                      Read them on Booksy
+                    </a>
+                  ) : (
+                    <ul className="mt-2">
+                      {rated.map((b) => (
+                        <li key={b.id}>
+                          <a href={b.booking_url} {...newTab} className="inline-block py-2 font-medium underline underline-offset-8">
+                            {firstName(b.id)}: {b.rating.toFixed(1)} from {b.review_count} reviews
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-                <p className="mt-4 text-lg">{reviewLine}</p>
-                <a href={c.bookingUrl} {...newTab} className="mt-2 inline-block py-2 font-medium underline underline-offset-8">
-                  Read them on Booksy
-                </a>
-              </div>
+              )}
               <div className="grid content-start gap-x-12 gap-y-10 sm:grid-cols-2">
                 {quotes.map((t) => (
                   <figure key={t.id} className={t.is_featured ? "sm:col-span-2" : ""}>
@@ -215,7 +237,10 @@ export default async function Home() {
                     >
                       “{t.quote}”
                     </blockquote>
-                    <figcaption className="mt-3 font-semibold">{t.author}</figcaption>
+                    <figcaption className="mt-3">
+                      <span className="font-semibold">{t.author}</span>
+                      {barbers.length > 1 && firstName(t.barber_id) && `, cut by ${firstName(t.barber_id)}`}
+                    </figcaption>
                   </figure>
                 ))}
               </div>
@@ -292,7 +317,9 @@ export default async function Home() {
                       {f.question}
                       <span aria-hidden="true" className="text-2xl transition-transform group-open:rotate-45">+</span>
                     </summary>
-                    <p className="max-w-[62ch] pb-6 text-lg leading-relaxed whitespace-pre-line text-stone">{f.answer}</p>
+                    <p className="max-w-[62ch] pb-6 text-lg leading-relaxed whitespace-pre-line text-stone">
+                      <InstagramText text={f.answer} href={c.instagramUrl} />
+                    </p>
                   </details>
                 ))}
               </div>

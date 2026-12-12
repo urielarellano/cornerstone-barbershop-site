@@ -60,7 +60,7 @@ export function SectionNav({ links, children }: Props) {
         ref={menu}
         id="menu"
         popover="auto"
-        className="on-dark inset-x-0 top-16 bottom-auto m-0 w-full max-w-none border-t border-pine-light bg-pine px-5 py-3 text-chalk shadow-xl md:hidden"
+        className="on-dark inset-x-0 top-16 bottom-auto m-0 w-full max-w-none bg-pine-light px-5 py-3 text-chalk shadow-xl md:hidden"
       >
         {items("block py-3 text-xl font-semibold")}
       </div>

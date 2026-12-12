@@ -8,6 +8,10 @@ export type Barber = {
   photo_path: string | null;
   booking_url: string | null;
   instagram_url: string | null;
+  /** From the barber's Booksy page. Empty until the first sync. */
+  rating?: number | null;
+  review_count?: number | null;
+  synced_at?: string | null;
   is_visible: boolean;
   sort_order: number;
 };
@@ -33,18 +37,13 @@ export type Photo = {
 
 export type Testimonial = {
   id: string;
+  barber_id?: string | null;
   author: string;
   quote: string;
   is_featured: boolean;
 };
 
 export type Faq = { id: string; question: string; answer: string };
-
-export type ReviewStats = {
-  rating: number;
-  review_count: number;
-  synced_at?: string;
-};
 
 export type Staff = {
   user_id: string;

@@ -17,22 +17,24 @@ Most of this is done in the admin (`/admin`), with no code. The path in *italics
 - [ ] Longer reviews worth featuring. *Reviews*
 - [ ] A main photo to replace the corner illustration, if he wants one. *Shop info > Contact and text*
 
-## Second barber
+## Jon Angulo
 
-- [ ] Name, title, bio and portrait, replacing the "Second barber" placeholder. *Barbers > Profiles*
-- [ ] Instagram link. *Barbers > Profiles*
-- [ ] Create their login. *Barbers > Logins*
-- [ ] Their photos, prices and hours. They can add these themselves once they can sign in.
+His name, prices, hours, Booksy link and two reviews came from his Booksy page in December 2026.
 
-## When both Booksy links are live
+- [x] Run `supabase/05-jon.sql` in the Supabase SQL Editor.
+- [ ] A portrait, and a bio in his own words. Booksy had neither, so the bio is a short stand-in. *Barbers > Profiles*
+- [ ] Instagram link. Ask him: `jongulo1` has his name, but nothing on it shows it is the barber. *Barbers > Profiles*
+- [ ] Ask him to check his prices and hours. *Shop info > Prices* and *Barbers > Hours*
+- [ ] Create his login. *Barbers > Logins*
+- [ ] His photos. He can add these himself once he can sign in.
 
-- [ ] Add the second barber's Booksy link. *Barbers > Profiles*
-- [ ] Check that "Book a cut" now opens "Pick your barber", and that each name goes to the right page. This turns on by itself once the two profiles have different links.
-- [ ] If they share one Booksy page instead, put the same link on both profiles and in *Shop info > Contact and text*. The main booking buttons then go straight there.
-- [ ] If Emiliano's Booksy link changes when he renames his page, update it in **two** places: *Barbers > Profiles* and *Shop info > Contact and text*. The second one also feeds the star rating.
-- [ ] Press "Check Booksy now" and confirm the rating still updates. *Reviews*
-- [ ] Update the "How do I book?" answer to mention picking a barber. *Shop info > FAQ*
-- [ ] **[code]** Decide how to show ratings. The stars and review count come only from the Booksy link in *Shop info*, which is Emiliano's. Either say whose rating it is, or show one for each barber.
+## Booking and ratings
+
+- [x] "Book a cut" opens "Pick your barber", and each name goes to the right page.
+- [x] Each barber has their own rating. The top of the page adds them together.
+- [x] The "How do I book?" answer mentions picking a barber.
+- [ ] If Emiliano's Booksy link changes when he renames his page, update it in **two** places: *Barbers > Profiles*, which also feeds his rating, and *Shop info > Contact and text*.
+- [ ] If they ever share one Booksy page, put the same link in all three places. The Book buttons then go straight there.
 
 ## When the new shop is ready
 
@@ -53,7 +55,7 @@ Most of this is done in the admin (`/admin`), with no code. The path in *italics
 
 ## To decide
 
-- [ ] Should Emiliano approve the second barber's photos before they show? Right now they go live immediately. **[code]**
-- [ ] Is Booksy OK with the site reading the rating from his public page automatically? Worth asking them.
+- [ ] Should Emiliano approve Jon's photos before they show? Right now they go live immediately. **[code]**
+- [ ] Is Booksy OK with the site reading the ratings from the public pages automatically? Worth asking them.
 - [ ] A Spanish version of the site? **[code]**
 - [ ] Online payment or checkout later? Look at Booksy's own payments first. **[code]**
