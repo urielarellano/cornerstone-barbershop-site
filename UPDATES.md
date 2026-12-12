@@ -5,7 +5,7 @@ Most of this is done in the admin (`/admin`), with no code. The path in *italics
 ## Now
 
 - [x] Run `supabase/04-barber-access.sql` in the Supabase SQL Editor, so the second barber can save photos and prices.
-- [ ] Add a test photo and a test price, then delete both, to check that deleting works on the real project.
+- [x] Add a test photo and a test price, then delete both, to check that deleting works on the real project.
 
 ## Info to get from Emiliano
 

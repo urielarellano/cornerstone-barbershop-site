@@ -42,7 +42,7 @@ export const COLLECTIONS = {
         help: "Visitors can filter by this. Reuse the same words.",
         suggestions: ["Fade", "Taper", "Beard", "Kids", "Long hair", "Design"],
       },
-      { name: "caption", label: "Caption", type: "text", help: "Optional. For example: Mid fade with a textured top." },
+      { name: "caption", label: "Caption", type: "text", help: "Optional. Shown on the photo, so keep it short. For example: Mid fade, textured top." },
       visible,
     ],
   },

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { photoUrl } from "@/lib/env";
 import type { Photo } from "@/lib/types";
 import { Choice } from "./choice";
@@ -10,6 +10,20 @@ type Props = { photos: Photo[]; barbers: { id: string; name: string }[] };
 
 // Two full rows on a computer. Phones drop the last one to keep their rows even.
 const FIRST = 7;
+
+/**
+ * Whether a click landed on the photo itself. The <img> fills the whole viewer
+ * and the photo is fitted inside it, so the space around it counts as background.
+ */
+function isOnPicture({ target, clientX, clientY }: MouseEvent) {
+  if (!(target instanceof HTMLImageElement) || !target.naturalWidth) return false;
+  const box = target.getBoundingClientRect();
+  const scale = Math.min(box.width / target.naturalWidth, box.height / target.naturalHeight);
+  return (
+    Math.abs(clientX - (box.left + box.width / 2)) <= (target.naturalWidth * scale) / 2 &&
+    Math.abs(clientY - (box.top + box.height / 2)) <= (target.naturalHeight * scale) / 2
+  );
+}
 
 export function Gallery({ photos, barbers }: Props) {
   const [barber, setBarber] = useState("");
@@ -103,6 +117,15 @@ export function Gallery({ photos, barbers }: Props) {
               sizes="(min-width: 48rem) 34vw, 50vw"
               className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
             />
+            {/* The dark fade keeps the words readable on any photo. The alt text already says them aloud. */}
+            {p.caption && (
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 bg-linear-to-t from-pine-deep/90 via-pine-deep/70 to-transparent px-3 pt-12 pb-3 text-left text-sm font-semibold text-chalk md:px-4 md:text-base"
+              >
+                <span className="line-clamp-2 break-words">{p.caption}</span>
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -122,7 +145,7 @@ export function Gallery({ photos, barbers }: Props) {
       <dialog
         ref={dialog}
         aria-label="Photo viewer"
-        className="on-dark m-auto h-dvh max-h-none w-screen max-w-none overflow-hidden bg-pine-deep text-chalk backdrop:bg-ink/80 md:h-[92dvh] md:w-[min(92vw,64rem)] md:rounded-md"
+        className="photo-viewer on-dark m-auto h-dvh max-h-none w-screen max-w-none overflow-hidden text-chalk md:h-[92dvh] md:w-[min(92vw,64rem)]"
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
@@ -143,6 +166,9 @@ export function Gallery({ photos, barbers }: Props) {
             }}
             onPointerDown={() => (target.current = null)}
             onWheel={() => (target.current = null)}
+            onClick={(e) => {
+              if (!isOnPicture(e)) dialog.current?.close();
+            }}
           >
             {matches.map((p) => (
               <div key={p.id} className="relative h-full w-full shrink-0 snap-center snap-always">
@@ -156,7 +182,7 @@ export function Gallery({ photos, barbers }: Props) {
               </div>
             ))}
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-pine-deep p-4 md:rounded-md">
             <p aria-live="polite">
               {current && describe(current)}
               <span className="block text-sm text-stone">

@@ -95,6 +95,47 @@ body {
   }
 }
 
+/* Only the photo and the bar below it are solid. The dimmed page shows around them. */
+.photo-viewer {
+  background: transparent;
+}
+.photo-viewer::backdrop {
+  background: rgb(15 28 24 / 0.85);
+}
+
+/* Pop-up windows fade in and grow slightly while the page behind them dims. */
+dialog,
+dialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity 200ms ease-out,
+    scale 200ms ease-out,
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+dialog {
+  scale: 0.96;
+}
+dialog[open],
+dialog[open]::backdrop {
+  opacity: 1;
+  scale: 1;
+}
+/* While fading out, don't swallow clicks meant for the page. */
+dialog:not([open]),
+dialog:not([open])::backdrop {
+  pointer-events: none;
+}
+@starting-style {
+  dialog[open],
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+  dialog[open] {
+    scale: 0.96;
+  }
+}
+
 /* Phone menu: unrolls from under the header, and rolls back up when closed. */
 #menu {
   clip-path: inset(0 0 100% 0);
@@ -127,7 +168,9 @@ body {
   .pole-stripes {
     animation: none;
   }
-  #menu {
+  #menu,
+  dialog,
+  dialog::backdrop {
     transition: none;
   }
 }

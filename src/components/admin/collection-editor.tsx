@@ -69,6 +69,17 @@ export function CollectionEditor({ name, role, rows, barbers }: Props) {
     setEditing(id);
   };
 
+  // Photos are easy to recognize in the list, so they can be deleted from there.
+  const quickDelete = name === "photos";
+
+  const remove = (row: Row) => {
+    const which = row.caption ? `the photo "${row.caption}"` : `this ${noun}`;
+    const extra = name === "barbers" ? " Their hours, prices and login go too." : "";
+    if (confirm(`Delete ${which}?${extra} This can't be undone.`)) {
+      run(() => deleteItem(name, row.id), true);
+    }
+  };
+
   const form = (row?: Row) => (
     <ItemForm
       fields={fields}
@@ -77,15 +88,7 @@ export function CollectionEditor({ name, role, rows, barbers }: Props) {
       busy={busy}
       onCancel={() => setEditing(null)}
       onSave={(data) => run(() => saveItem(name, row?.id ?? null, data), true)}
-      onDelete={
-        row &&
-        (() => {
-          const extra = name === "barbers" ? " Their hours, prices and login go too." : "";
-          if (confirm(`Delete this ${noun}?${extra} This can't be undone.`)) {
-            run(() => deleteItem(name, row.id), true);
-          }
-        })
-      }
+      onDelete={row && !quickDelete ? () => remove(row) : undefined}
     />
   );
 
@@ -114,6 +117,7 @@ export function CollectionEditor({ name, role, rows, barbers }: Props) {
                 barbers={barbers}
                 disabled={busy || editing !== null}
                 onEdit={() => open(row.id)}
+                onDelete={quickDelete ? () => remove(row) : undefined}
               >
                 {editing === row.id && form(row)}
               </SortableRow>
@@ -131,6 +135,7 @@ function SortableRow(props: {
   barbers: BarberOption[];
   disabled: boolean;
   onEdit: () => void;
+  onDelete?: () => void;
   children: React.ReactNode;
 }) {
   const { row, fields } = props;
@@ -174,17 +179,31 @@ function SortableRow(props: {
             <Image src={photoUrl(path)} alt="" width={72} height={72} className="my-2 size-18 shrink-0 object-cover" />
           )}
           <div className="min-w-0 flex-1 py-3">
-            <p className="truncate font-semibold">{title}</p>
+            <p className="line-clamp-2 font-semibold break-words">{title}</p>
             {details.length > 0 && <p className="truncate text-sm text-ink-soft">{details.join(", ")}</p>}
           </div>
           <button
             type="button"
             onClick={props.onEdit}
             aria-label={`Edit ${title}`}
-            className="btn min-h-11 bg-stone px-4 hover:bg-stone-dark"
+            className="btn min-h-12 bg-stone px-4 hover:bg-stone-dark"
           >
             Edit
           </button>
+          {props.onDelete && (
+            <button
+              type="button"
+              disabled={props.disabled}
+              onClick={props.onDelete}
+              aria-label={`Delete ${title}`}
+              title="Delete"
+              className="btn min-h-12 bg-stone px-3 text-brick-dark hover:bg-stone-dark"
+            >
+              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+              </svg>
+            </button>
+          )}
         </div>
       )}
     </li>
@@ -204,7 +223,7 @@ function ItemForm(props: {
   const busy = props.busy || uploading;
   return (
     <form
-      className="grid gap-5"
+      className="grid grid-cols-1 gap-5"
       onSubmit={(e) => {
         e.preventDefault();
         props.onSave(new FormData(e.currentTarget));
