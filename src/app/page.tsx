@@ -43,7 +43,15 @@ export default async function Home() {
     await getSite();
   const mapQuery = encodeURIComponent(`${c.shopName}, ${c.address}, ${c.city}`);
   const quotes = [...testimonials].sort((a, b) => +b.is_featured - +a.is_featured);
-  const bookable = barbers.map(({ name, booking_url }) => ({ name, booking_url }));
+  const bookable = barbers.map(({ id, name, booking_url, photo_path }) => ({
+    id,
+    name,
+    booking_url,
+    photo_path,
+    hasPrices: services.some((s) => !s.barber_id || s.barber_id === id),
+    // With no photos at all, the gallery shows stand-ins for everyone.
+    hasCuts: !photos.length || photos.some((p) => p.barber_id === id),
+  }));
   const timed = barbers.filter((b) => Object.keys(b.hours).length);
   const firstName = (id?: string | null) => barbers.find((b) => b.id === id)?.name.split(" ")[0];
   const rated = ratedBarbers(barbers);

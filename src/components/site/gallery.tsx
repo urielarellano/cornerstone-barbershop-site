@@ -5,6 +5,7 @@ import { useRef, useState, type MouseEvent } from "react";
 import { photoUrl } from "@/lib/env";
 import type { Photo } from "@/lib/types";
 import { Choice } from "./choice";
+import { useShowBarber } from "./show-barber";
 
 type Props = { photos: Photo[]; barbers: { id: string; name: string }[] };
 
@@ -35,6 +36,13 @@ export function Gallery({ photos, barbers }: Props) {
   // Where a button press is heading, so quick presses add up mid-scroll.
   const target = useRef<number | null>(null);
 
+  const pickBarber = (id: string) => {
+    setBarber(id);
+    setStyle("");
+    setAll(false);
+  };
+  useShowBarber("cuts", pickBarber);
+
   const theirs = photos.filter((p) => !barber || p.barber_id === barber);
   const styles = [...new Set(theirs.map((p) => p.style).filter(Boolean))];
   const matches = theirs.filter((p) => !style || p.style === style);
@@ -59,11 +67,7 @@ export function Gallery({ photos, barbers }: Props) {
         <Choice
           label="Barber"
           value={barber}
-          onChange={(id) => {
-            setBarber(id);
-            setStyle("");
-            setAll(false);
-          }}
+          onChange={pickBarber}
           options={[["", "All barbers"], ...barbers.map((b) => [b.id, b.name])]}
         />
       )}

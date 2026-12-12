@@ -5,6 +5,7 @@ import type { Service } from "@/lib/types";
 import { BookButton } from "./book-button";
 import { Choice } from "./choice";
 import { InstagramText } from "./instagram-text";
+import { useShowBarber } from "./show-barber";
 
 type Props = {
   title: string;
@@ -16,6 +17,7 @@ type Props = {
 
 export function Prices({ title, services, barbers, shopBookingUrl, shopInstagramUrl }: Props) {
   const [picked, setPicked] = useState(barbers[0]?.id);
+  useShowBarber("services", setPicked);
   const barber = barbers.find((b) => b.id === picked);
   const firstName = barber?.name.split(" ")[0];
   // Until someone has their own prices there's nothing to switch between.
