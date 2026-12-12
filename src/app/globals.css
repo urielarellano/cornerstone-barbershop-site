@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-stone: #e2e5e1;
+  --color-stone-dark: #c9cfc9;
+  --color-chalk: #f6f8f5;
+  --color-pine: #12332c;
+  --color-pine-deep: #0b231e;
+  --color-pine-light: #2b5248;
+  --color-brick: #b93f25;
+  --color-brick-dark: #9a321b;
+  --color-ink: #0f1c18;
+  --color-ink-soft: #43524c;
+  --font-sans: var(--font-body);
+  --font-display: var(--font-sign);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  background: var(--color-stone);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brick);
+  outline-offset: 3px;
+}
+.on-dark :focus-visible {
+  outline-color: var(--color-chalk);
+}
+
+@utility sign {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.9;
+  text-wrap: balance;
+}
+
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 84rem;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 3px;
+  font-weight: 650;
+  transition: background-color 150ms;
+  cursor: pointer;
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+/* Photos are laid like courses of brick: every other row is shifted by half. */
+.courses {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.courses > * {
+  aspect-ratio: 4 / 5;
+}
+@media (min-width: 48rem) {
+  .courses {
+    grid-template-columns: repeat(12, 1fr);
+    grid-auto-rows: clamp(17rem, 29vw, 25rem);
+    gap: 8px;
+  }
+  .courses > * {
+    aspect-ratio: auto;
+    grid-column: span 4;
+  }
+  .courses > :nth-child(7n + 4),
+  .courses > :nth-child(7n) {
+    grid-column: span 2;
+  }
+}
+
+@keyframes pole {
+  to {
+    transform: translateY(-60px);
+  }
+}
+.pole-stripes {
+  animation: pole 5s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .pole-stripes {
+    animation: none;
+  }
+}
