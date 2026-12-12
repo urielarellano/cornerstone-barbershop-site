@@ -26,7 +26,11 @@ const OWNER: Group[] = [
   },
 ];
 
-const BARBER: Group[] = [{ label: "My hours", pages: [{ href: "/admin/hours", label: "My hours" }] }];
+const BARBER: Group[] = [
+  { label: "My photos", pages: [{ href: "/admin/photos", label: "My photos" }] },
+  { label: "My prices", pages: [{ href: "/admin/services", label: "My prices" }] },
+  { label: "My hours", pages: [{ href: "/admin/hours", label: "My hours" }] },
+];
 
 export function AdminNav({ isOwner }: { isOwner: boolean }) {
   const path = usePathname();

@@ -20,7 +20,7 @@ export default async function LoginsPage() {
     <>
       <Heading
         title="Logins"
-        intro="Give a barber their own sign-in. They can change their own hours and password, and nothing else."
+        intro="Give a barber their own sign-in. They can change their own photos, prices, hours and password, and nothing else."
       />
       <p className="mb-6">Full access: {owners?.join(", ")}</p>
       <div className="grid gap-6">

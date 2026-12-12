@@ -14,7 +14,7 @@ Open http://localhost:3000. Until Supabase is connected, the page shows sample c
 ## Connect Supabase
 
 1. Create a project at supabase.com. Pick a US region and keep the Data API turned on.
-2. **SQL Editor > New query**: paste all of `supabase/01-schema.sql` and run it once.
+2. **SQL Editor > New query**: paste all of `supabase/01-schema.sql` and run it once. Then do the same with `supabase/03-barber-prices.sql` and `supabase/04-barber-access.sql`.
 3. **Authentication > Users > Add user > Create new user**: enter an email and password, and auto-confirm it.
 4. **SQL Editor**: paste `supabase/02-make-owner.sql`, put that email in, and run it. It should return one row.
 5. Fill in `.env.local` (copy `.env.example` if it's missing):
@@ -29,8 +29,8 @@ Also turn off public sign-ups in the Authentication settings. A stranger's accou
 
 | | Owner | Barber |
 |---|---|---|
-| Photos, reviews, services, barbers, questions, site text | Yes | No |
-| Hours | Everyone's | Their own |
+| Photos, prices, hours | Everyone's | Their own |
+| Reviews, barber profiles, FAQ, site text | Yes | No |
 | Create and remove barber logins | Yes | No |
 
 The database enforces this, not only the screens.

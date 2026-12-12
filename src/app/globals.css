@@ -9,6 +9,8 @@
   --color-pine-light: #2b5248;
   --color-brick: #b93f25;
   --color-brick-dark: #9a321b;
+  --color-gold: #e8b54d;
+  --color-gold-light: #ffd02e; /* for use on brick */
   --color-ink: #0f1c18;
   --color-ink-soft: #43524c;
   --font-sans: var(--font-body);
@@ -17,7 +19,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 4rem;
 }
 
 html:has(dialog[open]) {
@@ -51,6 +53,7 @@ body {
   padding-inline: clamp(1.25rem, 4vw, 3rem);
 }
 
+/* Shape only. Add colors, and lg:hidden or max-lg:hidden, where it's used. */
 @utility btn {
   display: inline-flex;
   align-items: center;
@@ -92,6 +95,23 @@ body {
   }
 }
 
+/* Phone menu: unrolls from under the header, and rolls back up when closed. */
+#menu {
+  clip-path: inset(0 0 100% 0);
+  transition:
+    clip-path 220ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    display 220ms allow-discrete,
+    overlay 220ms allow-discrete;
+}
+#menu:popover-open {
+  clip-path: inset(0 0 -2rem 0); /* leaves room for the shadow */
+}
+@starting-style {
+  #menu:popover-open {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
 @keyframes pole {
   to {
     transform: translateY(-60px);
@@ -106,5 +126,8 @@ body {
   }
   .pole-stripes {
     animation: none;
+  }
+  #menu {
+    transition: none;
   }
 }

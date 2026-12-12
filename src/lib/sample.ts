@@ -36,11 +36,11 @@ export const sample: SiteData = {
     },
   ],
   services: [
-    { id: "1", name: "Men's haircut", description: "", price_cents: 2500, price_is_from: false, duration_min: 50 },
-    { id: "2", name: "Haircut and beard", description: "", price_cents: 3000, price_is_from: false, duration_min: 65 },
-    { id: "3", name: "Kids haircut", description: "13 and younger", price_cents: 2000, price_is_from: false, duration_min: 50 },
-    { id: "4", name: "Beard or lining", description: "", price_cents: 1500, price_is_from: false, duration_min: 30 },
-    { id: "5", name: "After-hours haircut", description: "Message Emiliano directly to set it up", price_cents: 3500, price_is_from: true, duration_min: 30 },
+    { id: "1", name: "Men's haircut", description: "", price_cents: 2500, price_is_from: false, duration_min: 50, barber_id: "1" },
+    { id: "2", name: "Haircut and beard", description: "", price_cents: 3000, price_is_from: false, duration_min: 65, barber_id: "1" },
+    { id: "3", name: "Kids haircut", description: "13 and younger", price_cents: 2000, price_is_from: false, duration_min: 50, barber_id: "1" },
+    { id: "4", name: "Beard or lining", description: "", price_cents: 1500, price_is_from: false, duration_min: 30, barber_id: "1" },
+    { id: "5", name: "After-hours haircut", description: "Message Emiliano directly to set it up", price_cents: 3500, price_is_from: true, duration_min: 30, barber_id: "1" },
   ],
   photos: [],
   testimonials: [

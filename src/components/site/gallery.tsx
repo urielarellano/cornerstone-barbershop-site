@@ -4,10 +4,12 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { photoUrl } from "@/lib/env";
 import type { Photo } from "@/lib/types";
+import { Choice } from "./choice";
 
 type Props = { photos: Photo[]; barbers: { id: string; name: string }[] };
 
-const FIRST = 14;
+// Two full rows on a computer. Phones drop the last one to keep their rows even.
+const FIRST = 7;
 
 export function Gallery({ photos, barbers }: Props) {
   const [barber, setBarber] = useState("");
@@ -19,13 +21,9 @@ export function Gallery({ photos, barbers }: Props) {
   // Where a button press is heading, so quick presses add up mid-scroll.
   const target = useRef<number | null>(null);
 
-  if (!photos.length) return <EmptyWall />;
-
-  const styles = [...new Set(photos.map((p) => p.style).filter(Boolean))];
-  const people = barbers.filter((b) => photos.some((p) => p.barber_id === b.id));
-  const matches = photos.filter(
-    (p) => (!barber || p.barber_id === barber) && (!style || p.style === style),
-  );
+  const theirs = photos.filter((p) => !barber || p.barber_id === barber);
+  const styles = [...new Set(theirs.map((p) => p.style).filter(Boolean))];
+  const matches = theirs.filter((p) => !style || p.style === style);
   const shown = all ? matches : matches.slice(0, FIRST);
   const current = matches[open];
   const describe = (p: Photo) => {
@@ -41,37 +39,56 @@ export function Gallery({ photos, barbers }: Props) {
     goTo(next, still ? "instant" : "smooth");
   };
 
+  const filters = (
+    <div className="mb-6 flex flex-wrap gap-x-8 gap-y-3 empty:hidden">
+      {barbers.length > 1 && (
+        <Choice
+          label="Barber"
+          value={barber}
+          onChange={(id) => {
+            setBarber(id);
+            setStyle("");
+            setAll(false);
+          }}
+          options={[["", "All barbers"], ...barbers.map((b) => [b.id, b.name])]}
+        />
+      )}
+      {styles.length > 1 && (
+        <Choice
+          label="Style"
+          value={style}
+          onChange={(s) => {
+            setStyle(s);
+            setAll(false);
+          }}
+          options={[["", "All styles"], ...styles.map((s) => [s, s])]}
+        />
+      )}
+    </div>
+  );
+
+  if (!photos.length) {
+    return (
+      <>
+        {filters}
+        <EmptyWall barbers={barbers} barber={barber} />
+      </>
+    );
+  }
+
   return (
     <>
-      <div className="mb-6 flex flex-wrap gap-x-8 gap-y-3">
-        {people.length > 1 && (
-          <Filter
-            label="Barber"
-            value={barber}
-            onChange={setBarber}
-            options={people.map((b) => [b.id, b.name.split(" ")[0]])}
-          />
-        )}
-        {styles.length > 1 && (
-          <Filter
-            label="Style"
-            value={style}
-            onChange={setStyle}
-            options={styles.map((s) => [s, s])}
-          />
-        )}
-      </div>
-
-      {matches.length === 0 && (
-        <p className="py-12 text-lg">No photos match both filters yet. Try another style.</p>
-      )}
+      {filters}
+      {matches.length === 0 && <p className="py-12 text-lg">The first photos are on the way.</p>}
 
       <div className="courses">
         {shown.map((p, i) => (
           <button
             key={p.id}
             type="button"
-            className="group relative cursor-pointer overflow-hidden bg-stone-dark"
+            className={`group relative cursor-pointer overflow-hidden bg-stone-dark ${
+              !all && i === FIRST - 1 ? "max-md:hidden" : ""
+            }`}
             onClick={() => {
               setOpen(i);
               target.current = null;
@@ -90,11 +107,13 @@ export function Gallery({ photos, barbers }: Props) {
         ))}
       </div>
 
-      {shown.length < matches.length && (
+      {!all && matches.length >= FIRST && (
         <button
           type="button"
           onClick={() => setAll(true)}
-          className="btn mt-8 bg-pine text-chalk hover:bg-pine-light"
+          className={`btn mt-8 bg-pine text-chalk hover:bg-pine-light ${
+            matches.length === FIRST ? "md:hidden" : ""
+          }`}
         >
           Show all {matches.length} photos
         </button>
@@ -162,29 +181,6 @@ export function Gallery({ photos, barbers }: Props) {
   );
 }
 
-function Filter(props: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  options: string[][];
-}) {
-  return (
-    <div role="group" aria-label={props.label} className="flex flex-wrap gap-1.5">
-      {[["", `Every ${props.label.toLowerCase()}`], ...props.options].map(([value, text]) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={props.value === value}
-          onClick={() => props.onChange(value)}
-          className="min-h-11 cursor-pointer rounded-[3px] bg-stone-dark px-4 font-medium hover:bg-chalk aria-pressed:bg-pine aria-pressed:text-chalk"
-        >
-          {text}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 const IDEAS = [
   "Mid fade, side view",
   "Textured top, front",
@@ -196,15 +192,20 @@ const IDEAS = [
 ];
 const SHADES = ["bg-[#bcc5be]", "bg-[#c9cfc9]", "bg-[#b1bcb4]", "bg-[#c2cac3]"];
 
-function EmptyWall() {
+/** Stand-ins until the first photo is uploaded, shared out so the barber switch can be tried. */
+function EmptyWall({ barbers, barber }: { barbers: Props["barbers"]; barber: string }) {
   return (
     <div className="courses">
-      {IDEAS.map((idea, i) => (
-        <div key={idea} className={`flex flex-col justify-end p-4 text-ink ${SHADES[(i * 3) % 4]}`}>
-          <p className="text-sm">Photo to come</p>
-          <p className="font-semibold">{idea}</p>
-        </div>
-      ))}
+      {IDEAS.map((idea, i) => {
+        const owner = barbers[i % barbers.length];
+        if (barber && owner?.id !== barber) return null;
+        return (
+          <div key={idea} className={`flex flex-col justify-end p-4 text-ink ${SHADES[(i * 3) % 4]}`}>
+            <p className="text-sm">Photo to come</p>
+            <p className="font-semibold">{idea}</p>
+          </div>
+        );
+      })}
     </div>
   );
 }

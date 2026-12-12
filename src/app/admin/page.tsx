@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { requireOwner } from "@/lib/auth";
+import { requireStaff } from "@/lib/auth";
 
 export default async function Admin() {
-  await requireOwner();
+  await requireStaff();
   redirect("/admin/photos");
 }

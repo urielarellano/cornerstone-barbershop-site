@@ -27,6 +27,6 @@ export async function requireStaff() {
 
 export async function requireOwner() {
   const staff = await requireStaff();
-  if (staff.role !== "owner") redirect("/admin/hours");
+  if (staff.role !== "owner") redirect("/admin/photos");
   return staff;
 }

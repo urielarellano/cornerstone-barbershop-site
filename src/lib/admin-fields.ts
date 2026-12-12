@@ -1,3 +1,5 @@
+import type { Staff } from "./types";
+
 /**
  * Everything the admin can edit. Forms, validation and the site's fallback
  * text all come from this file.
@@ -17,6 +19,8 @@ export type Field = {
     | "photo";
   required?: boolean;
   help?: string;
+  /** Wording for the empty choice in a barber list. */
+  emptyLabel?: string;
   suggestions?: string[];
 };
 
@@ -27,6 +31,7 @@ export const COLLECTIONS = {
     title: "Photos",
     intro: "Drag to set the order. The first few are what people see first.",
     noun: "photo",
+    barberCanEdit: true,
     fields: [
       { name: "image_path", label: "Photo", type: "photo", required: true },
       { name: "barber_id", label: "Who did the cut", type: "barber" },
@@ -57,8 +62,10 @@ export const COLLECTIONS = {
     title: "Services and prices",
     intro: "Changing a price here doesn't change it on Booksy. Update both.",
     noun: "service",
+    barberCanEdit: true,
     fields: [
       { name: "name", label: "Name", type: "text", required: true },
+      { name: "barber_id", label: "Whose price is this", type: "barber", emptyLabel: "Every barber" },
       { name: "price_cents", label: "Price in dollars", type: "price", required: true },
       { name: "price_is_from", label: "Starting price (shows a +)", type: "checkbox" },
       { name: "duration_min", label: "Minutes", type: "minutes" },
@@ -92,10 +99,20 @@ export const COLLECTIONS = {
   },
 } satisfies Record<
   string,
-  { title: string; intro: string; noun: string; fields: Field[] }
+  { title: string; intro: string; noun: string; barberCanEdit?: boolean; fields: Field[] }
 >;
 
 export type CollectionName = keyof typeof COLLECTIONS;
+
+export function canEdit(name: CollectionName, role: Staff["role"]) {
+  return role === "owner" || "barberCanEdit" in COLLECTIONS[name];
+}
+
+/** A barber's items are always their own, so they aren't asked whose it is. */
+export function fieldsFor(name: CollectionName, role: Staff["role"]): Field[] {
+  const fields: Field[] = COLLECTIONS[name].fields;
+  return role === "owner" ? fields : fields.filter((f) => f.type !== "barber");
+}
 
 export const CONTENT_FIELDS = [
   { name: "shopName", label: "Shop name", type: "text", required: true, group: "Top of the page", fallback: "The Cornerstone Barbershop" },
@@ -104,6 +121,7 @@ export const CONTENT_FIELDS = [
   { name: "bookingUrl", label: "Booksy link", type: "url", required: true, help: "Used by the Book buttons and the rating sync.", group: "Booking and contact", fallback: "https://booksy.com/en-us/1728394_emilianos_barber-shop_120944_mendota" },
   { name: "phone", label: "Phone", type: "text", group: "Booking and contact", fallback: "" },
   { name: "instagramUrl", label: "Shop Instagram link", type: "url", group: "Booking and contact", fallback: "https://www.instagram.com/thecornerstonebarbershop/" },
+  { name: "facebookUrl", label: "Facebook page link", type: "url", group: "Booking and contact", fallback: "https://www.facebook.com/profile.php?id=61587214401703" },
   { name: "address", label: "Street address", type: "text", help: "Anyone can see this. Adding it turns on the map. Leave it empty until the shop opens.", group: "Location", fallback: "" },
   { name: "city", label: "Town", type: "text", required: true, group: "Location", fallback: "Mendota, IL" },
   { name: "locationNote", label: "Location note", type: "textarea", help: "Parking, which door, or news about the new shop.", group: "Location", fallback: "Our new shop is on the way. The address will be posted here when the doors open." },

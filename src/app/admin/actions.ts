@@ -3,12 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
+  canEdit,
   COLLECTIONS,
   CONTENT_FIELDS,
+  fieldsFor,
   parseField,
   withFallbacks,
   type CollectionName,
-  type Field,
 } from "@/lib/admin-fields";
 import { getStaff } from "@/lib/auth";
 import { fetchBooksyRating } from "@/lib/booksy";
@@ -45,9 +46,13 @@ function fail(error: { message: string } | null) {
   if (error) throw new Error(error.message);
 }
 
-function collection(name: string) {
+/** Checks that the list exists and that whoever is signed in may edit it. */
+async function editorOf(name: string) {
+  const staff = await staffOnly();
   if (!Object.hasOwn(COLLECTIONS, name)) throw new Error("Unknown list.");
-  return COLLECTIONS[name as CollectionName];
+  const list = name as CollectionName;
+  if (!canEdit(list, staff.role)) throw new Error("Only the owner can change this.");
+  return { staff, fields: fieldsFor(list, staff.role) };
 }
 
 async function removeFile(path: unknown) {
@@ -91,7 +96,7 @@ export async function signIn(_: Result | null, form: FormData): Promise<Result> 
         : "This login hasn't been given access to the shop.",
     };
   }
-  redirect(staff.role === "owner" ? "/admin/photos" : "/admin/hours");
+  redirect("/admin/photos");
 }
 
 export async function signOut() {
@@ -125,10 +130,10 @@ export async function changePassword(_: Result | null, form: FormData) {
 
 export async function saveItem(name: string, id: string | null, form: FormData) {
   return attempt(async () => {
-    await ownerOnly();
-    const fields: Field[] = collection(name).fields;
+    const { staff, fields } = await editorOf(name);
     const row: Record<string, unknown> = {};
     for (const f of fields) row[f.name] = parseField(f, form);
+    if (staff.role === "barber") row.barber_id = staff.barber_id;
 
     const db = await sessionClient();
     if (id) {
@@ -158,8 +163,8 @@ export async function saveItem(name: string, id: string | null, form: FormData) 
 
 export async function deleteItem(name: string, id: string) {
   return attempt(async () => {
-    await ownerOnly();
-    const photo = (collection(name).fields as Field[]).find((f) => f.type === "photo")?.name;
+    const { fields } = await editorOf(name);
+    const photo = fields.find((f) => f.type === "photo")?.name;
     const db = await sessionClient();
 
     // A barber's login goes with their profile.
@@ -183,8 +188,7 @@ export async function deleteItem(name: string, id: string) {
 
 export async function reorder(name: string, ids: string[]) {
   return attempt(async () => {
-    await ownerOnly();
-    collection(name);
+    await editorOf(name);
     const db = await sessionClient();
     fail((await db.rpc("reorder_items", { p_table: name, p_ids: ids })).error);
     return "Order saved.";

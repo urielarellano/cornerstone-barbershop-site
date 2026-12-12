@@ -19,6 +19,8 @@ export type Service = {
   price_cents: number;
   price_is_from: boolean;
   duration_min: number | null;
+  /** Not set means the price applies to every barber. */
+  barber_id?: string | null;
 };
 
 export type Photo = {

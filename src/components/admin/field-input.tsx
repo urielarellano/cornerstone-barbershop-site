@@ -37,7 +37,7 @@ export function FieldInput(props: {
         <textarea {...common} rows={4} defaultValue={text} />
       ) : f.type === "barber" ? (
         <select {...common} defaultValue={text}>
-          <option value="">Not set</option>
+          <option value="">{f.emptyLabel ?? "Not set"}</option>
           {props.barbers?.map((b) => (
             <option key={b.id} value={b.id}>{b.name}</option>
           ))}

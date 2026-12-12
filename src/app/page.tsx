@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { BookButton } from "@/components/site/book-button";
 import { CornerArt } from "@/components/site/corner-art";
 import { CornerMark } from "@/components/site/corner-mark";
 import { Gallery } from "@/components/site/gallery";
+import { Prices } from "@/components/site/prices";
+import { SectionNav } from "@/components/site/section-nav";
+import { SocialLinks } from "@/components/site/social-links";
+import { Star, Stars } from "@/components/site/stars";
 import { getSite } from "@/lib/data";
 import { photoUrl } from "@/lib/env";
 import { hoursRows } from "@/lib/hours";
@@ -24,11 +29,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const newTab = { target: "_blank", rel: "noopener noreferrer" };
 const NAV = [
-  ["#cuts", "Cuts"],
-  ["#barbers", "Barbers"],
-  ["#services", "Prices"],
-  ["#reviews", "Reviews"],
-  ["#visit", "Visit"],
+  { id: "cuts", label: "Cuts" },
+  { id: "barbers", label: "Barbers" },
+  { id: "services", label: "Prices" },
+  { id: "reviews", label: "Reviews" },
+  { id: "visit", label: "Visit" },
 ];
 
 export default async function Home() {
@@ -36,6 +41,7 @@ export default async function Home() {
     await getSite();
   const mapQuery = encodeURIComponent(`${c.shopName}, ${c.address}, ${c.city}`);
   const quotes = [...testimonials].sort((a, b) => +b.is_featured - +a.is_featured);
+  const bookable = barbers.map(({ name, booking_url }) => ({ name, booking_url }));
   const timed = barbers.filter((b) => Object.keys(b.hours).length);
   const reviewLine = `${stats.rating.toFixed(1)} stars from ${stats.review_count} Booksy reviews`;
 
@@ -70,15 +76,12 @@ export default async function Home() {
             <CornerMark className="h-7 w-9 shrink-0 text-stone" />
             <span className="sign text-xl max-sm:sr-only">{c.shopName}</span>
           </a>
-          <nav aria-label="Main" className="flex items-center gap-7">
-            {NAV.map(([href, label]) => (
-              <a key={href} href={href} className="py-2 font-medium underline-offset-8 hover:underline max-md:hidden">
-                {label}
-              </a>
-            ))}
-            <a href={c.bookingUrl} {...newTab} className="btn min-h-11 bg-brick px-5 py-2 hover:bg-brick-dark">
-              Book a cut
-            </a>
+          <nav aria-label="Main" className="flex items-center gap-3 md:gap-7">
+            <SectionNav links={NAV}>
+              <BookButton barbers={bookable} shopUrl={c.bookingUrl} className="btn min-h-11 bg-brick px-5 py-2 hover:bg-brick-dark">
+                Book a cut
+              </BookButton>
+            </SectionNav>
           </nav>
         </div>
       </header>
@@ -96,10 +99,14 @@ export default async function Home() {
               </h1>
               <p className="mt-7 max-w-[34ch] text-xl leading-relaxed text-stone">{c.heroText}</p>
               <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
-                <a href={c.bookingUrl} {...newTab} className="btn bg-brick text-lg hover:bg-brick-dark">
-                  Book on Booksy
-                </a>
-                <a href="#reviews" className="py-2 font-medium underline decoration-brick decoration-2 underline-offset-8">
+                <BookButton barbers={bookable} shopUrl={c.bookingUrl} className="btn bg-brick text-lg hover:bg-brick-dark">
+                Book on Booksy
+              </BookButton>
+                <a
+                  href="#reviews"
+                  className="flex items-center gap-2 py-2 font-medium underline decoration-brick decoration-2 underline-offset-8"
+                >
+                  <Star className="size-5 text-gold" />
                   {reviewLine}
                 </a>
               </div>
@@ -174,31 +181,13 @@ export default async function Home() {
         )}
 
         {services.length > 0 && (
-          <section id="services" className="wrap grid gap-10 py-20 lg:grid-cols-[1fr_1.4fr] lg:gap-20 lg:py-28">
-            <div>
-              <div className="lg:sticky lg:top-28">
-                <h2 className="sign text-6xl lg:text-8xl">{c.servicesTitle}</h2>
-                <a href={c.bookingUrl} {...newTab} className="btn mt-8 bg-brick text-chalk hover:bg-brick-dark max-lg:hidden">
-                  Pick a time
-                </a>
-              </div>
-            </div>
-            <ul className="grid gap-1.5">
-              {services.map((s) => (
-                <li key={s.id} className="flex items-center justify-between gap-6 bg-chalk px-5 py-5 lg:px-8 lg:py-6">
-                  <div>
-                    <h3 className="text-xl font-semibold lg:text-2xl">{s.name}</h3>
-                    <p className="mt-1 text-ink-soft">
-                      {[s.duration_min && `${s.duration_min} min`, s.description].filter(Boolean).join(". ")}
-                    </p>
-                  </div>
-                  <p className="sign text-5xl lg:text-6xl">
-                    ${s.price_cents % 100 ? (s.price_cents / 100).toFixed(2) : s.price_cents / 100}
-                    {s.price_is_from && "+"}
-                  </p>
-                </li>
-              ))}
-            </ul>
+          <section id="services" className="wrap py-20 lg:py-28">
+            <Prices
+              title={c.servicesTitle}
+              services={services}
+              barbers={barbers.map(({ id, name, booking_url }) => ({ id, name, booking_url }))}
+              shopBookingUrl={c.bookingUrl}
+            />
           </section>
         )}
 
@@ -210,7 +199,10 @@ export default async function Home() {
                 <p className="sign text-[9rem] lg:text-[13rem]" aria-hidden="true">
                   {stats.rating.toFixed(1)}
                 </p>
-                <p className="mt-3 text-lg">{reviewLine}</p>
+                <div className="mt-4">
+                  <Stars rating={stats.rating} />
+                </div>
+                <p className="mt-4 text-lg">{reviewLine}</p>
                 <a href={c.bookingUrl} {...newTab} className="mt-2 inline-block py-2 font-medium underline underline-offset-8">
                   Read them on Booksy
                 </a>
@@ -293,7 +285,7 @@ export default async function Home() {
 
             {faqs.length > 0 && (
               <div className="mt-20 max-w-3xl">
-                <h3 className="sign mb-5 text-4xl lg:text-5xl">Frequently asked questions</h3>
+                <h3 className="sign mb-5 text-4xl lg:text-5xl">Frequently asked</h3>
                 {faqs.map((f) => (
                   <details key={f.id} className="group border-t border-pine-light">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-semibold">
@@ -314,6 +306,7 @@ export default async function Home() {
           <p>
             {c.shopName}, {c.city}
           </p>
+          <SocialLinks shopName={c.shopName} instagram={c.instagramUrl} facebook={c.facebookUrl} />
           <Link href="/admin" prefetch={false} className="py-2 underline-offset-8 hover:underline">
             Staff sign-in
           </Link>

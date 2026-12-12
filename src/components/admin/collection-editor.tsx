@@ -20,18 +20,19 @@ import { CSS } from "@dnd-kit/utilities";
 import Image from "next/image";
 import { useId, useState, useTransition } from "react";
 import { deleteItem, reorder, saveItem, type Result } from "@/app/admin/actions";
-import { COLLECTIONS, type CollectionName, type Field } from "@/lib/admin-fields";
+import { COLLECTIONS, fieldsFor, type CollectionName, type Field } from "@/lib/admin-fields";
 import { photoUrl } from "@/lib/env";
+import type { Staff } from "@/lib/types";
 import { FieldInput, type BarberOption } from "./field-input";
 import { Notice } from "./ui";
 
 export type Row = { id: string; is_visible: boolean; [key: string]: unknown };
 
-type Props = { name: CollectionName; rows: Row[]; barbers: BarberOption[] };
+type Props = { name: CollectionName; role: Staff["role"]; rows: Row[]; barbers: BarberOption[] };
 
-export function CollectionEditor({ name, rows, barbers }: Props) {
+export function CollectionEditor({ name, role, rows, barbers }: Props) {
   const { noun } = COLLECTIONS[name];
-  const fields: Field[] = COLLECTIONS[name].fields;
+  const fields = fieldsFor(name, role);
   const dndId = useId();
   const [order, setOrder] = useState<string[] | null>(null);
   const [editing, setEditing] = useState<string | null>(null); // row id, or "new"
@@ -79,7 +80,8 @@ export function CollectionEditor({ name, rows, barbers }: Props) {
       onDelete={
         row &&
         (() => {
-          if (confirm(`Delete this ${noun}? This can't be undone.`)) {
+          const extra = name === "barbers" ? " Their hours, prices and login go too." : "";
+          if (confirm(`Delete this ${noun}?${extra} This can't be undone.`)) {
             run(() => deleteItem(name, row.id), true);
           }
         })
