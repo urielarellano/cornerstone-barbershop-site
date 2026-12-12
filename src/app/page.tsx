@@ -35,7 +35,7 @@ const NAV = [
   { id: "barbers", label: "Barbers" },
   { id: "services", label: "Prices" },
   { id: "reviews", label: "Reviews" },
-  { id: "visit", label: "Visit" },
+  { id: "visit", label: "Hours" },
 ];
 
 export default async function Home() {
