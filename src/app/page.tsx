@@ -337,7 +337,8 @@ export default async function Home() {
       </main>
 
       <footer className="on-dark bg-pine-deep text-stone">
-        <div className="wrap flex flex-wrap items-center justify-between gap-4 py-8">
+        {/* Extra bottom room so Netlify's badge in the corner doesn't cover the sign-in link. */}
+        <div className="wrap flex flex-wrap items-center justify-between gap-4 pt-8 pb-24">
           <p>
             {c.shopName}, {c.city}
           </p>

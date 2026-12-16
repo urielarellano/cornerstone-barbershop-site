@@ -32,6 +32,8 @@ const BARBER: Group[] = [
   { label: "My hours", pages: [{ href: "/admin/hours", label: "My hours" }] },
 ];
 
+// prefetch loads each tab's data in the background as soon as the nav shows,
+// so clicking a tab is near instant. Saving anything clears these copies.
 export function AdminNav({ isOwner }: { isOwner: boolean }) {
   const path = usePathname();
   const groups = isOwner ? OWNER : BARBER;
@@ -45,6 +47,7 @@ export function AdminNav({ isOwner }: { isOwner: boolean }) {
             <Link
               key={g.label}
               href={g.pages[0].href}
+              prefetch
               aria-current={g === current ? "true" : undefined}
               className="flex min-h-12 flex-1 items-center justify-center rounded-[3px] px-2 font-semibold hover:bg-pine-light aria-[current]:bg-chalk aria-[current]:text-ink"
             >
@@ -60,6 +63,7 @@ export function AdminNav({ isOwner }: { isOwner: boolean }) {
               <Link
                 key={p.href}
                 href={p.href}
+                prefetch
                 aria-current={p.href === path ? "page" : undefined}
                 className="flex min-h-12 items-center border-b-3 border-transparent font-medium text-ink-soft hover:text-ink aria-[current=page]:border-brick aria-[current=page]:text-ink"
               >

@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { AdminNav } from "@/components/admin/nav";
 import { CornerMark } from "@/components/site/corner-mark";
 import { requireStaff } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Shop admin", robots: { index: false } };
 
-export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
-  const staff = await requireStaff();
+// The layout itself reads no session, so switching pages never waits on it and
+// loading.tsx shows straight away. Each page checks who is signed in on its own.
+export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="min-h-dvh">
       <header className="on-dark bg-pine text-chalk">
@@ -22,8 +24,15 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           </div>
         </div>
       </header>
-      <AdminNav isOwner={staff.role === "owner"} />
+      <Suspense fallback={<div className="h-14 bg-pine" />}>
+        <StaffNav />
+      </Suspense>
       <main className="mx-auto w-full max-w-3xl px-5 py-8">{children}</main>
     </div>
   );
+}
+
+async function StaffNav() {
+  const staff = await requireStaff();
+  return <AdminNav isOwner={staff.role === "owner"} />;
 }

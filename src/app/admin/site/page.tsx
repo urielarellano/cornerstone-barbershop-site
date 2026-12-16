@@ -7,9 +7,11 @@ import { sessionClient } from "@/lib/supabase/server";
 import { saveContent } from "../actions";
 
 export default async function SitePage() {
-  await requireOwner();
   const db = await sessionClient();
-  const { data, error } = await db.from("site_content").select("content").eq("id", 1).single();
+  const [, { data, error }] = await Promise.all([
+    requireOwner(),
+    db.from("site_content").select("content").eq("id", 1).single(),
+  ]);
   if (error) throw new Error(error.message);
   const content = withFallbacks(data.content);
   const groups = [...new Set(CONTENT_FIELDS.map((f) => f.group))];

@@ -6,9 +6,9 @@ import { sessionClient } from "@/lib/supabase/server";
 import { removeLogin, saveLogin } from "../actions";
 
 export default async function LoginsPage() {
-  await requireOwner();
   const db = await sessionClient();
-  const [barbers, staff] = await Promise.all([
+  const [, barbers, staff] = await Promise.all([
+    requireOwner(),
     db.from("barbers").select("id, name").order("sort_order"),
     db.from("staff").select("email, role, barber_id"),
   ]);

@@ -11,20 +11,21 @@ import { syncRatings } from "../actions";
 export default async function CollectionPage({ params }: PageProps<"/admin/[collection]">) {
   const { collection } = await params;
   if (!Object.hasOwn(COLLECTIONS, collection)) notFound();
-  const staff = await requireStaff();
   const name = collection as CollectionName;
-  if (!canEdit(name, staff.role)) redirect("/admin/photos");
 
+  // The sign-in check and the data load run at once: each is a trip to Supabase.
   const db = await sessionClient();
-  let items = db.from(name).select("*").order("sort_order");
-  if (staff.role === "barber") items = items.eq("barber_id", staff.barber_id);
-  const [rows, barbers] = await Promise.all([
-    items,
+  const [staff, rows, barbers] = await Promise.all([
+    requireStaff(),
+    db.from(name).select("*").order("sort_order"),
     db.from("barbers").select("*").order("sort_order"),
   ]);
+  if (!canEdit(name, staff.role)) redirect("/admin/photos");
   const error = rows.error ?? barbers.error;
   if (error) throw new Error(error.message);
 
+  let items = rows.data as Row[];
+  if (staff.role === "barber") items = items.filter((r) => r.barber_id === staff.barber_id);
   const people = barbers.data as Barber[];
 
   return (
@@ -53,7 +54,7 @@ export default async function CollectionPage({ params }: PageProps<"/admin/[coll
           <ActionButton action={syncRatings} label="Check Booksy now" />
         </section>
       )}
-      <CollectionEditor key={name} name={name} role={staff.role} rows={rows.data as Row[]} barbers={people.map(({ id, name }) => ({ id, name }))} />
+      <CollectionEditor key={name} name={name} role={staff.role} rows={items} barbers={people.map(({ id, name }) => ({ id, name }))} />
     </>
   );
 }

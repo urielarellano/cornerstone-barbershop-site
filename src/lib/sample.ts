@@ -9,7 +9,7 @@ export const sample: SiteData = {
       title: "Owner and barber",
       bio: "Placeholder bio. Two or three sentences in Emiliano's own words: how he started cutting, what he likes doing most, and what a first visit is like.",
       photo_path: null,
-      booking_url: "https://booksy.com/en-us/1728394_emilianos_barber-shop_120944_mendota",
+      booking_url: "https://booksy.com/en-us/1728394_emiliano-arteaga_barber-shop_120944_mendota",
       instagram_url: null,
       rating: 5,
       review_count: 64,

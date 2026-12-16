@@ -118,7 +118,7 @@ export const CONTENT_FIELDS = [
   { name: "shopName", label: "Shop name", type: "text", required: true, group: "Top of the page", fallback: "The Cornerstone Barbershop" },
   { name: "heroText", label: "Introduction", type: "textarea", group: "Top of the page", fallback: "Fades, beards and kids' cuts in Mendota, Illinois. Book a time, take a seat, leave sharp." },
   { name: "heroPhoto", label: "Main photo", type: "photo", help: "Replaces the corner illustration. A tall photo works best.", group: "Top of the page", fallback: "" },
-  { name: "bookingUrl", label: "Booksy link", type: "url", required: true, help: "Used by the Book buttons when there aren't separate links for each barber.", group: "Booking and contact", fallback: "https://booksy.com/en-us/1728394_emilianos_barber-shop_120944_mendota" },
+  { name: "bookingUrl", label: "Booksy link", type: "url", required: true, help: "Used by the Book buttons when there aren't separate links for each barber.", group: "Booking and contact", fallback: "https://booksy.com/en-us/1728394_emiliano-arteaga_barber-shop_120944_mendota" },
   { name: "phone", label: "Phone", type: "text", group: "Booking and contact", fallback: "" },
   { name: "instagramUrl", label: "Shop Instagram link", type: "url", group: "Booking and contact", fallback: "https://www.instagram.com/thecornerstonebarbershop/" },
   { name: "facebookUrl", label: "Facebook page link", type: "url", group: "Booking and contact", fallback: "https://www.facebook.com/profile.php?id=61587214401703" },
